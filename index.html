@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Lista da Cris</title>
+    
+    <meta name="description" content="Organize suas compras de forma simples e elegante. Múltiplas listas, modo escuro, arraste itens e compartilhe com quem quiser!">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <!-- Ícone Apple Touch -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%232563eb'/%3E%3Ctext x='256' y='270' font-size='200' text-anchor='middle' fill='white' font-family='Arial'%3E🛒%3C/text%3E%3Ctext x='256' y='340' font-size='40' text-anchor='middle' fill='white' font-family='Arial'%3ELista Cris%3C/text%3E%3C/svg%3E">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%232563eb'/%3E%3Ctext x='50' y='70' font-size='60' text-anchor='middle' fill='white'%3E🛒%3C/text%3E%3C/svg%3E">
+    
+    <!-- GERANDO MANIFEST.JSON DINAMICAMENTE COM ÍCONE EMBUTIDO -->
+    <script>
+        // Ícone em Base64 (SVG com design personalizado)
+        const icon192 = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%232563eb'/%3E%3Ctext x='96' y='110' font-size='80' text-anchor='middle' fill='white' font-family='Arial'%3E🛒%3C/text%3E%3Ctext x='96' y='150' font-size='18' text-anchor='middle' fill='white' font-family='Arial'%3ELista Cris%3C/text%3E%3C/svg%3E";
+        const icon512 = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%232563eb'/%3E%3Ctext x='256' y='280' font-size='200' text-anchor='middle' fill='white' font-family='Arial'%3E🛒%3C/text%3E%3Ctext x='256' y='380' font-size='45' text-anchor='middle' fill='white' font-family='Arial'%3ELista da Cris%3C/text%3E%3C/svg%3E";
+        
+        const manifest = {
+            name: "Lista da Cris",
+            short_name: "Lista Cris",
+            description: "Sua lista, sempre em dia. Organize suas compras de forma simples e elegante.",
+            start_url: "/",
+            display: "standalone",
+            theme_color: "#2563eb",
+            background_color: "#ffffff",
+            icons: [
+                { src: icon192, sizes: "192x192", type: "image/svg+xml", purpose: "any" },
+                { src: icon512, sizes: "512x512", type: "image/svg+xml", purpose: "maskable" }
+            ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        document.write(`<link rel="manifest" href="${manifestURL}">`);
+    </script>
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #eff6ff;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --chip-bg: #ffffff;
+            --hover-bg: #f8fafc;
+            --combined-bg: #f8fafc;
+            --success: #10b981;
+        }
+
+        [data-theme="dark"] {
+            --primary: #3b82f6;
+            --primary-light: #1e293b;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.2);
+            --chip-bg: #334155;
+            --hover-bg: #334155;
+            --combined-bg: #0f172a;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+        }
+
+        @media (min-width: 768px) and (max-width: 1024px) {
+            .container { max-width: 700px; }
+        }
+
+        @media (min-width: 1025px) {
+            .container { max-width: 900px; }
+        }
+
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .title-wrapper {
+            flex: 1;
+            text-align: center;
+        }
+        
+        h1 { 
+            color: var(--primary); 
+            font-weight: 800;
+            font-size: 1.8rem;
+            margin: 0;
+            letter-spacing: -0.025em;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .dark-mode-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            width: 44px;
+            height: 44px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+        
+        .dark-mode-btn:hover {
+            background: var(--primary-light);
+            transform: scale(1.05);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            background: #e2e8f0;
+            padding: 4px;
+            border-radius: var(--radius-md);
+        }
+
+        [data-theme="dark"] .tabs {
+            background: #334155;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: transparent;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            color: var(--text-muted);
+        }
+
+        .tab-btn.active {
+            background: var(--card);
+            box-shadow: var(--shadow);
+            color: var(--primary);
+        }
+
+        .card {
+            background: var(--card);
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: background 0.3s, border 0.3s;
+        }
+
+        .hidden { display: none; }
+
+        .wizard-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .wizard-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .wizard-card {
+            background: var(--card);
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 350px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        
+        .wizard-overlay.active .wizard-card {
+            transform: scale(1);
+        }
+        
+        .wizard-header {
+            background: var(--primary);
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+        
+        .wizard-header h3 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+        
+        .wizard-header .step-indicator {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        .wizard-body {
+            padding: 30px 24px;
+            text-align: center;
+        }
+        
+        .wizard-body input, .wizard-body select {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--card);
+            color: var(--text);
+            text-align: center;
+        }
+        
+        .wizard-body input:focus, .wizard-body select:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        
+        .unit-custom-container {
+            margin-top: 12px;
+            display: none;
+        }
+        
+        .unit-custom-container.show {
+            display: block;
+        }
+        
+        .wizard-footer {
+            display: flex;
+            gap: 12px;
+            padding: 20px 24px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .wizard-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .wizard-btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .wizard-btn-secondary {
+            background: var(--bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+        
+        .wizard-btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-new-item {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        
+        .btn-new-item:hover {
+            opacity: 0.9;
+            transform: scale(0.98);
+        }
+
+        .list-selector {
+            margin-bottom: 24px;
+        }
+
+        .list-chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .chip {
+            padding: 8px 16px;
+            background: var(--chip-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+            color: var(--text);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chip.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.3);
+        }
+
+        .chip-actions {
+            display: inline-flex;
+            gap: 4px;
+            margin-left: 6px;
+        }
+
+        .chip-edit, .chip-delete {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            padding: 2px 4px;
+            border-radius: 4px;
+            transition: all 0.2s;
+            color: inherit;
+        }
+
+        .chip-edit:hover {
+            background: rgba(0,0,0,0.1);
+            transform: scale(1.1);
+        }
+
+        .chip-delete:hover {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .delete-list-btn {
+            color: #ef4444;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 500;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+            padding: 4px 0;
+        }
+
+        .delete-list-btn:hover { opacity: 1; }
+
+        .delete-btn {
+            color: #94a3b8;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .delete-btn:hover {
+            color: #ef4444;
+            background: #fef2f2;
+        }
+
+        [data-theme="dark"] .delete-btn:hover {
+            background: #450a0a;
+        }
+
+        .search-container {
+            margin-bottom: 16px;
+            position: relative;
+        }
+        
+        .search-container input {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--card);
+            color: var(--text);
+            font-size: 14px;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 18px;
+        }
+        
+        .clear-search {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 18px;
+            display: none;
+        }
+        
+        .clear-search.visible { display: block; }
+        
+        .search-stats {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            text-align: right;
+        }
+        
+        .highlight {
+            background-color: #fef08a;
+            color: #0f172a;
+            border-radius: 4px;
+            padding: 0 2px;
+        }
+        
+        [data-theme="dark"] .highlight {
+            background-color: #f59e0b;
+            color: #0f172a;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            margin-bottom: 4px;
+            gap: 12px;
+            transition: background 0.2s;
+            cursor: grab;
+            background: var(--card);
+            border: 1px solid transparent;
+        }
+
+        li:active { cursor: grabbing; }
+        li.dragging { opacity: 0.5; cursor: grabbing; }
+        li.drag-over { border-top: 2px solid var(--primary); }
+        li:hover { background: var(--hover-bg); }
+
+        .drag-handle {
+            cursor: grab;
+            color: var(--text-muted);
+            font-size: 18px;
+            user-select: none;
+            padding: 0 4px;
+        }
+
+        .drag-handle:active { cursor: grabbing; }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .item-text { 
+            flex: 1; 
+            font-size: 15px;
+            font-weight: 500;
+        }
+        
+        .item-text small {
+            color: var(--text-muted);
+            margin-left: 4px;
+            font-weight: 400;
+        }
+
+        .item-text.done { 
+            text-decoration: line-through; 
+            color: var(--text-muted); 
+            opacity: 0.6;
+        }
+
+        .combined-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px;
+            background: var(--combined-bg);
+            border: 1px solid var(--border);
+            margin-bottom: 8px;
+            border-radius: var(--radius-md);
+        }
+
+        .source-tag {
+            font-size: 10px;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 8px;
+            margin-left: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            background: var(--card);
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 340px;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            transform: scale(0.9);
+            transition: transform 0.2s ease;
+        }
+
+        .modal-overlay.active .modal-card { transform: scale(1); }
+
+        .modal-icon { font-size: 2.5rem; margin-bottom: 16px; display: block; }
+        .modal-message { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 24px; line-height: 1.5; }
+        .modal-actions { display: flex; gap: 10px; }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            border: none;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .modal-btn-confirm { background: var(--primary); color: white; }
+        .modal-btn-cancel { background: #f1f5f9; color: var(--text-muted); }
+        .modal-btn-danger { background: #ef4444; color: white; }
+
+        [data-theme="dark"] .modal-btn-cancel { background: #334155; color: #cbd5e1; }
+
+        .edit-list-input {
+            font-size: 12px;
+            padding: 4px 8px;
+            width: 100px;
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--primary);
+        }
+
+        .celebration-modal .modal-card { border: 2px solid var(--primary); }
+        
+        .confetti {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            animation: fall 2.5s linear forwards;
+            z-index: 1001;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        
+        @keyframes fall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 0.7; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-bar">
+        <div class="title-wrapper">
+            <h1>🛒 Lista da Cris 🛒</h1>
+        </div>
+        <button class="dark-mode-btn" id="dark-mode-btn" onclick="toggleDarkMode()">🌞</button>
+    </div>
+    
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('individual')">Listas</button>
+        <button class="tab-btn" onclick="switchTab('combined')">Ver Tudo</button>
+    </div>
+
+    <div id="individual-tab" class="card">
+        <div class="input-group">
+            <input type="text" id="new-list-name" placeholder="Nome da nova lista...">
+            <button class="main-btn" onclick="createList()">+ Lista</button>
+        </div>
+
+        <div class="list-selector" id="selector-container">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; flex-wrap:wrap; gap:8px;">
+                <label style="font-size: 12px; color: var(--text-muted);">Selecione uma lista:</label>
+                <button onclick="shareWhatsApp()" style="background:#25d366; color:white; border:none; padding:5px 10px; border-radius:15px; font-size:11px; cursor:pointer; font-weight:bold; display:flex; align-items:center; gap:5px;">
+                    Compartilhar Lista 📱
+                </button>
+            </div>
+            <div id="list-chips" class="list-chips"></div>
+            <button class="delete-list-btn" onclick="deleteCurrentList()">Excluir lista selecionada</button>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0;">
+
+        <button class="btn-new-item" onclick="openWizard()">
+            + Novo Item
+        </button>
+
+        <div style="margin: 15px 0;"></div>
+
+        <div class="search-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-input" placeholder="Buscar item..." autocomplete="off">
+            <button class="clear-search" id="clear-search" onclick="clearSearch()">✕</button>
+            <div class="search-stats" id="search-stats"></div>
+        </div>
+
+        <ul id="item-list"></ul>
+    </div>
+
+    <div id="combined-tab" class="card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:8px;">
+            <h3 style="margin:0;">Total Unificado</h3>
+            <button onclick="shareWhatsApp(true)" style="background:#25d366; color:white; border:none; padding:5px 10px; border-radius:15px; font-size:11px; cursor:pointer; font-weight:bold;">
+                Compartilhar Tudo 📱
+            </button>
+        </div>
+        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 15px;">Todos os itens de todas as suas listas em um só lugar com cores por lista.</p>
+        <ul id="combined-list"></ul>
+    </div>
+</div>
+
+<div id="wizard-overlay" class="wizard-overlay">
+    <div class="wizard-card">
+        <div class="wizard-header">
+            <h3 id="wizard-title">Novo Item</h3>
+            <div class="step-indicator" id="step-indicator">Etapa 1 de 3</div>
+        </div>
+        <div class="wizard-body">
+            <input type="text" id="wizard-item-name" placeholder="Digite o nome do item..." autocomplete="off">
+        </div>
+        <div class="wizard-footer">
+            <button class="wizard-btn wizard-btn-secondary" id="wizard-back-btn" onclick="wizardBack()" style="display:none">Voltar</button>
+            <button class="wizard-btn wizard-btn-primary" id="wizard-next-btn" onclick="wizardNext()">Próximo</button>
+            <button class="wizard-btn wizard-btn-secondary" onclick="closeWizard()">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-overlay" class="modal-overlay">
+    <div class="modal-card">
+        <span id="modal-icon" class="modal-icon">⚠️</span>
+        <div id="modal-message" class="modal-message">Mensagem do sistema</div>
+        <div class="modal-actions">
+            <button id="modal-cancel" class="modal-btn modal-btn-cancel hidden" onclick="closeModal(false)">Cancelar</button>
+            <button id="modal-confirm" class="modal-btn modal-btn-confirm" onclick="closeModal(true)">Ok</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let state = JSON.parse(localStorage.getItem('zapia_shopping_state')) || {
+        lists: {
+            "Minha Lista": []
+        },
+        currentList: "Minha Lista"
+    };
+
+    let darkMode = localStorage.getItem('darkMode') === 'true';
+    const darkModeBtn = document.getElementById('dark-mode-btn');
+    
+    function applyDarkMode() {
+        if (darkMode) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            darkModeBtn.innerHTML = '🌙';
+        } else {
+            document.documentElement.removeAttribute('data-theme');
+            darkModeBtn.innerHTML = '🌞';
+        }
+    }
+    
+    function toggleDarkMode() {
+        darkMode = !darkMode;
+        localStorage.setItem('darkMode', darkMode);
+        applyDarkMode();
+    }
+    
+    applyDarkMode();
+
+    let wizardStep = 1;
+    let wizardData = { name: '', qty: '', unit: '' };
+    let isEditing = false;
+    let editingItemId = null;
+
+    function openWizard(editMode = false, itemData = null) {
+        isEditing = editMode;
+        if (editMode && itemData) {
+            wizardData = { name: itemData.name, qty: itemData.qty || '', unit: itemData.unit || '' };
+            editingItemId = itemData.id;
+            wizardStep = 3;
+            goToStep3();
+        } else {
+            wizardStep = 1;
+            wizardData = { name: '', qty: '', unit: '' };
+            editingItemId = null;
+            document.getElementById('wizard-item-name').value = '';
+            document.getElementById('wizard-item-name').type = 'text';
+            document.getElementById('wizard-item-name').placeholder = 'Digite o nome do item...';
+            document.getElementById('wizard-title').innerHTML = '📝 Nome do Item';
+            document.getElementById('step-indicator').innerHTML = 'Etapa 1 de 3';
+            document.getElementById('wizard-back-btn').style.display = 'none';
+            document.getElementById('wizard-next-btn').innerHTML = 'Próximo';
+            document.getElementById('wizard-next-btn').className = 'wizard-btn wizard-btn-primary';
+        }
+        document.getElementById('wizard-overlay').classList.add('active');
+        setTimeout(() => {
+            if (wizardStep !== 3) document.getElementById('wizard-item-name').focus();
+        }, 100);
+    }
+    
+    function goToStep3() {
+        wizardStep = 3;
+        const body = document.querySelector('.wizard-body');
+        body.innerHTML = `
+            <select id="wizard-unit-select" style="width:100%; padding:14px; font-size:16px; border:2px solid var(--border); border-radius:12px; background:var(--card); color:var(--text);">
+                <option value="">Selecione uma unidade</option>
+                <option value="un">un (unidade)</option>
+                <option value="kg">kg (quilo)</option>
+                <option value="g">g (grama)</option>
+                <option value="L">L (litro)</option>
+                <option value="ml">ml (mililitro)</option>
+                <option value="pct">pct (pacote)</option>
+                <option value="cx">cx (caixa)</option>
+                <option value="fardo">fardo</option>
+                <option value="lata">lata</option>
+                <option value="saco">saco</option>
+                <option value="bandeja">bandeja</option>
+                <option value="OUTRO">📝 Outro (digitar)</option>
+            </select>
+            <div id="unit-custom-container" class="unit-custom-container">
+                <input type="text" id="wizard-unit-custom" placeholder="Digite a unidade personalizada..." style="width:100%; padding:14px; margin-top:12px; font-size:16px; border:2px solid var(--border); border-radius:12px; background:var(--card); color:var(--text);">
+            </div>
+        `;
+        
+        const select = document.getElementById('wizard-unit-select');
+        const customContainer = document.getElementById('unit-custom-container');
+        const customInput = document.getElementById('wizard-unit-custom');
+        
+        if (wizardData.unit) {
+            const optionExists = Array.from(select.options).some(opt => opt.value === wizardData.unit);
+            if (optionExists) {
+                select.value = wizardData.unit;
+            } else {
+                select.value = 'OUTRO';
+                customContainer.classList.add('show');
+                customInput.value = wizardData.unit;
+            }
+        }
+        
+        select.addEventListener('change', () => {
+            if (select.value === 'OUTRO') {
+                customContainer.classList.add('show');
+                customInput.focus();
+            } else {
+                customContainer.classList.remove('show');
+                wizardData.unit = select.value;
+            }
+        });
+        
+        customInput.addEventListener('input', () => {
+            wizardData.unit = customInput.value;
+        });
+        
+        document.getElementById('wizard-title').innerHTML = '📏 Unidade de Medida';
+        document.getElementById('step-indicator').innerHTML = 'Etapa 3 de 3';
+        document.getElementById('wizard-back-btn').style.display = 'block';
+        document.getElementById('wizard-next-btn').innerHTML = 'Finalizar';
+        document.getElementById('wizard-next-btn').className = 'wizard-btn wizard-btn-success';
+    }
+
+    function closeWizard() {
+        document.getElementById('wizard-overlay').classList.remove('active');
+        wizardStep = 1;
+        isEditing = false;
+        editingItemId = null;
+    }
+
+    function wizardNext() {
+        if (wizardStep === 1) {
+            const input = document.getElementById('wizard-item-name');
+            const value = input.value.trim();
+            if (!value) {
+                showAlert('Por favor, digite o nome do item!', '⚠️');
+                return;
+            }
+            wizardData.name = value;
+            wizardStep = 2;
+            
+            const body = document.querySelector('.wizard-body');
+            body.innerHTML = `<input type="number" id="wizard-item-qty" placeholder="Digite a quantidade (opcional)" step="1" style="width:100%; padding:14px; font-size:16px; border:2px solid var(--border); border-radius:12px; background:var(--card); color:var(--text); text-align:center;">`;
+            if (wizardData.qty) {
+                document.getElementById('wizard-item-qty').value = wizardData.qty;
+            }
+            
+            document.getElementById('wizard-title').innerHTML = '🔢 Quantidade';
+            document.getElementById('step-indicator').innerHTML = 'Etapa 2 de 3';
+            document.getElementById('wizard-back-btn').style.display = 'block';
+            document.getElementById('wizard-next-btn').innerHTML = 'Próximo';
+            setTimeout(() => document.getElementById('wizard-item-qty').focus(), 100);
+        } 
+        else if (wizardStep === 2) {
+            const qtyInput = document.getElementById('wizard-item-qty');
+            wizardData.qty = qtyInput ? qtyInput.value.trim() : '';
+            goToStep3();
+        } 
+        else if (wizardStep === 3) {
+            const select = document.getElementById('wizard-unit-select');
+            const customInput = document.getElementById('wizard-unit-custom');
+            
+            if (select.value === 'OUTRO' && customInput) {
+                wizardData.unit = customInput.value.trim();
+            } else if (select.value !== 'OUTRO') {
+                wizardData.unit = select.value;
+            }
+            
+            if (isEditing && editingItemId) {
+                const item = state.lists[state.currentList].find(i => i.id === editingItemId);
+                if (item) {
+                    item.name = wizardData.name;
+                    item.qty = wizardData.qty;
+                    item.unit = wizardData.unit;
+                    save();
+                    renderItems();
+                    closeWizard();
+                    showAlert(`Item "${wizardData.name}" atualizado com sucesso!`, "✅");
+                }
+                return;
+            }
+            
+            const normalizedNewName = normalizeItemName(wizardData.name);
+            const existingItem = state.lists[state.currentList].find(item => 
+                normalizeItemName(item.name) === normalizedNewName
+            );
+            
+            if (existingItem) {
+                closeWizard();
+                showConfirm(
+                    `O item "${wizardData.name}" já existe na lista!\n\nDeseja SOMAR a quantidade ao item existente?\n\nAtual: ${existingItem.qty || '0'} ${existingItem.unit || ''}\nNovo: ${wizardData.qty || '0'} ${wizardData.unit || ''}`,
+                    () => {
+                        const newQty = sumQuantities(existingItem.qty, wizardData.qty);
+                        existingItem.qty = newQty;
+                        if (!existingItem.unit && wizardData.unit) existingItem.unit = wizardData.unit;
+                        save();
+                        renderItems();
+                        showAlert(`Quantidade somada com sucesso! Novo total: ${newQty || '0'} ${existingItem.unit || ''}`, "✅");
+                    },
+                    false
+                );
+            } else {
+                addItemToState(wizardData.name, wizardData.qty, wizardData.unit);
+                closeWizard();
+                showAlert(`Item "${wizardData.name}" adicionado com sucesso!`, "✅");
+            }
+        }
+    }
+
+    function wizardBack() {
+        if (wizardStep === 2) {
+            wizardStep = 1;
+            const body = document.querySelector('.wizard-body');
+            body.innerHTML = `<input type="text" id="wizard-item-name" value="${wizardData.name.replace(/"/g, '&quot;')}" placeholder="Digite o nome do item..." style="width:100%; padding:14px; font-size:16px; border:2px solid var(--border); border-radius:12px; background:var(--card); color:var(--text);">`;
+            document.getElementById('wizard-title').innerHTML = '📝 Nome do Item';
+            document.getElementById('step-indicator').innerHTML = 'Etapa 1 de 3';
+            document.getElementById('wizard-back-btn').style.display = 'none';
+            document.getElementById('wizard-next-btn').innerHTML = 'Próximo';
+            document.getElementById('wizard-next-btn').className = 'wizard-btn wizard-btn-primary';
+            setTimeout(() => document.getElementById('wizard-item-name').focus(), 100);
+        } 
+        else if (wizardStep === 3) {
+            wizardStep = 2;
+            const body = document.querySelector('.wizard-body');
+            body.innerHTML = `<input type="number" id="wizard-item-qty" value="${wizardData.qty}" placeholder="Digite a quantidade (opcional)" step="1" style="width:100%; padding:14px; font-size:16px; border:2px solid var(--border); border-radius:12px; background:var(--card); color:var(--text); text-align:center;">`;
+            document.getElementById('wizard-title').innerHTML = '🔢 Quantidade';
+            document.getElementById('step-indicator').innerHTML = 'Etapa 2 de 3';
+            document.getElementById('wizard-back-btn').style.display = 'block';
+            document.getElementById('wizard-next-btn').innerHTML = 'Próximo';
+            document.getElementById('wizard-next-btn').className = 'wizard-btn wizard-btn-primary';
+            setTimeout(() => document.getElementById('wizard-item-qty').focus(), 100);
+        }
+    }
+
+    let draggedItemIndex = null;
+    let modalCallback = null;
+    let pendingItemData = null;
+    let lastCelebrationTime = 0;
+    let currentSearchTerm = '';
+
+    function showAlert(msg, icon = '⚠️') {
+        document.getElementById('modal-icon').textContent = icon;
+        document.getElementById('modal-message').textContent = msg;
+        document.getElementById('modal-cancel').classList.add('hidden');
+        document.getElementById('modal-confirm').className = 'modal-btn modal-btn-confirm';
+        document.getElementById('modal-confirm').textContent = 'Entendi';
+        document.getElementById('modal-overlay').classList.add('active');
+        modalCallback = null;
+    }
+
+    function showConfirm(msg, callback, isDanger = false) {
+        document.getElementById('modal-icon').textContent = '❓';
+        document.getElementById('modal-message').textContent = msg;
+        document.getElementById('modal-cancel').classList.remove('hidden');
+        document.getElementById('modal-confirm').className = isDanger ? 'modal-btn modal-btn-danger' : 'modal-btn modal-btn-confirm';
+        document.getElementById('modal-confirm').textContent = isDanger ? 'Excluir' : 'Confirmar';
+        document.getElementById('modal-overlay').classList.add('active');
+        modalCallback = callback;
+    }
+
+    function closeModal(result) {
+        document.getElementById('modal-overlay').classList.remove('active');
+        if (modalCallback && result) modalCallback();
+        modalCallback = null;
+    }
+
+    function showCelebration(listName, totalItems) {
+        const now = Date.now();
+        if (now - lastCelebrationTime < 3000) return;
+        lastCelebrationTime = now;
+        
+        for (let i = 0; i < 50; i++) {
+            const c = document.createElement('div');
+            c.className = 'confetti';
+            c.style.left = Math.random() * 100 + '%';
+            c.style.backgroundColor = `hsl(${Math.random() * 360}, 80%, 65%)`;
+            c.style.width = Math.random() * 6 + 2 + 'px';
+            c.style.height = Math.random() * 6 + 2 + 'px';
+            document.body.appendChild(c);
+            setTimeout(() => c.remove(), 2500);
+        }
+        
+        const messages = [
+            { msg: `✨ "${listName}" concluída ✨\n\n${totalItems} ${totalItems === 1 ? 'item foi' : 'itens foram'} comprados.`, icon: "✓" },
+            { msg: `📋 "${listName}"\n\nTodas as compras realizadas!`, icon: "🎯" },
+            { msg: `✅ "${listName}"\n\n${totalItems} ${totalItems === 1 ? 'item riscado' : 'itens riscados'}. Missão cumprida!`, icon: "📝" },
+            { msg: `🎯 Meta alcançada!\n\nLista "${listName}" finalizada.`, icon: "🏆" },
+            { msg: `🛒 "${listName}"\n\nCompras finalizadas. Bom descanso!`, icon: "🎉" }
+        ];
+        
+        const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+        const modalOverlay = document.getElementById('modal-overlay');
+        document.getElementById('modal-icon').textContent = '🎉';
+        document.getElementById('modal-message').textContent = randomMsg.msg;
+        document.getElementById('modal-cancel').classList.add('hidden');
+        document.getElementById('modal-confirm').textContent = 'Continuar';
+        modalOverlay.classList.add('active');
+        modalCallback = () => modalOverlay.classList.remove('celebration-modal');
+    }
+
+    const colorPalette = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#f97316'];
+
+    function getListColor(listName) {
+        const keys = Object.keys(state.lists);
+        return colorPalette[keys.indexOf(listName) % colorPalette.length];
+    }
+
+    let editingId = null;
+
+    function save() {
+        localStorage.setItem('zapia_shopping_state', JSON.stringify(state));
+    }
+
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('individual-tab').classList.add('hidden');
+        document.getElementById('combined-tab').classList.add('hidden');
+        if (tab === 'individual') {
+            document.querySelector('.tab-btn:nth-child(1)').classList.add('active');
+            document.getElementById('individual-tab').classList.remove('hidden');
+            renderItems();
+        } else {
+            document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+            document.getElementById('combined-tab').classList.remove('hidden');
+            renderCombined();
+        }
+    }
+
+    function createList() {
+        const name = document.getElementById('new-list-name').value.trim();
+        if (!name) return;
+        if (state.lists[name]) return showAlert("Essa lista já existe!", "❌");
+        state.lists[name] = [];
+        state.currentList = name;
+        document.getElementById('new-list-name').value = "";
+        save();
+        renderSelector();
+        renderItems();
+    }
+
+    function startEditList(listName) {
+        const chip = document.querySelector(`.chip[data-listname="${listName}"]`);
+        if (!chip) return;
+        const currentText = chip.childNodes[0].nodeValue.trim();
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = currentText;
+        input.className = 'edit-list-input';
+        input.style.width = '100px';
+        const saveEdit = () => {
+            const newName = input.value.trim();
+            if (newName && newName !== listName && !state.lists[newName]) {
+                state.lists[newName] = [...state.lists[listName]];
+                delete state.lists[listName];
+                if (state.currentList === listName) state.currentList = newName;
+                save();
+                renderSelector();
+                renderItems();
+            } else if (newName && state.lists[newName] && newName !== listName) {
+                showAlert("Já existe uma lista com este nome!", "❌");
+            }
+        };
+        input.onblur = saveEdit;
+        input.onkeypress = (e) => { if (e.key === 'Enter') saveEdit(); };
+        chip.innerHTML = '';
+        chip.appendChild(input);
+        input.focus();
+    }
+
+    function deleteList(listName) {
+        if (Object.keys(state.lists).length <= 1) return showAlert("Você precisa de pelo menos uma lista.");
+        showConfirm(`Excluir a lista "${listName}"?`, () => {
+            delete state.lists[listName];
+            if (state.currentList === listName) state.currentList = Object.keys(state.lists)[0];
+            save();
+            renderSelector();
+            renderItems();
+        }, true);
+    }
+
+    function deleteCurrentList() {
+        deleteList(state.currentList);
+    }
+
+    function normalizeItemName(name) {
+        return name.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function sumQuantities(existingQty, newQty) {
+        if (!existingQty && !newQty) return "";
+        if (!existingQty) return newQty;
+        if (!newQty) return existingQty;
+        return (parseFloat(existingQty) + parseFloat(newQty)).toString();
+    }
+
+    function addItemToState(name, qty, unit) {
+        if (editingId) {
+            const item = state.lists[state.currentList].find(i => i.id === editingId);
+            if (item) {
+                item.name = name;
+                item.qty = qty || "";
+                item.unit = unit;
+            }
+            editingId = null;
+        } else {
+            state.lists[state.currentList].push({
+                id: Date.now(), 
+                name: name, 
+                qty: qty || "", 
+                unit: unit, 
+                done: false
+            });
+        }
+        save();
+        renderItems();
+    }
+
+    function editItem(id) {
+        const item = state.lists[state.currentList].find(i => i.id === id);
+        if (!item) return;
+        editingId = id;
+        openWizard(true, item);
+    }
+
+    function shareWhatsApp(combined = false) {
+        let text = "";
+        const line = "━━━━━━━━━━━━━━━\n";
+        
+        if (combined) {
+            text = "✨ *LISTA DA CRIS* ✨\n_Resumo Geral_\n" + line + "\n";
+            let has = false;
+            Object.keys(state.lists).forEach(l => {
+                const items = state.lists[l].filter(i => !i.done);
+                if (items.length) {
+                    has = true;
+                    text += "📂 *" + l.toUpperCase() + "*\n";
+                    items.forEach(i => {
+                        const qty = i.qty ? " _(" + i.qty + (i.unit || "") + ")_" : "";
+                        text += "▫️ " + i.name + qty + "\n";
+                    });
+                    text += "\n";
+                }
+            });
+            if (!has) text += "Tudo pronto! ✅\n";
+        } else {
+            text = "✨ *LISTA DA CRIS* ✨\n📂 *Lista: " + state.currentList + "*\n" + line + "\n";
+            const items = state.lists[state.currentList].filter(i => !i.done);
+            if (!items.length) text += "Tudo pronto! ✅\n";
+            else items.forEach(i => {
+                const qty = i.qty ? " _(" + i.qty + (i.unit || "") + ")_" : "";
+                text += "▫️ " + i.name + qty + "\n";
+            });
+        }
+        text += "\n" + line + "\n🛒 _Organizado com carinho_";
+        window.open("https://wa.me/?text=" + encodeURIComponent(text), '_blank');
+    }
+
+    function toggleItem(id, listName) {
+        const targetList = listName || state.currentList;
+        const item = state.lists[targetList].find(i => i.id === id);
+        if (item) {
+            item.done = !item.done;
+            save();
+            
+            if (!listName) {
+                const items = state.lists[targetList] || [];
+                const pendingItems = items.filter(i => !i.done);
+                if (pendingItems.length === 0 && items.length > 0) {
+                    showCelebration(targetList, items.length);
+                }
+            }
+        }
+        
+        document.getElementById('individual-tab').classList.contains('hidden') ? renderCombined() : renderItems();
+    }
+
+    function removeItem(id) {
+        state.lists[state.currentList] = state.lists[state.currentList].filter(i => i.id !== id);
+        save();
+        renderItems();
+    }
+
+    function handleDragStart(e, index) {
+        draggedItemIndex = index;
+        e.target.closest('li').classList.add('dragging');
+    }
+
+    function handleDragEnd(e) {
+        e.target.closest('li').classList.remove('dragging');
+        draggedItemIndex = null;
+    }
+
+    function handleDragOver(e) {
+        e.preventDefault();
+        const li = e.target.closest('li');
+        if (li && !li.classList.contains('dragging')) li.classList.add('drag-over');
+    }
+
+    function handleDragLeave(e) {
+        const li = e.target.closest('li');
+        if (li) li.classList.remove('drag-over');
+    }
+
+    function handleDrop(e, targetIndex) {
+        e.preventDefault();
+        const li = e.target.closest('li');
+        if (li) li.classList.remove('drag-over');
+        if (draggedItemIndex !== null && draggedItemIndex !== targetIndex) {
+            const items = state.lists[state.currentList];
+            const dragged = items[draggedItemIndex];
+            items.splice(draggedItemIndex, 1);
+            items.splice(targetIndex, 0, dragged);
+            save();
+            renderItems();
+        }
+        draggedItemIndex = null;
+    }
+
+    function highlightText(text, searchTerm) {
+        if (!searchTerm) return text;
+        const regex = new RegExp(`(${searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+        return text.replace(regex, '<span class="highlight">$1</span>');
+    }
+
+    function clearSearch() {
+        document.getElementById('search-input').value = '';
+        currentSearchTerm = '';
+        document.getElementById('clear-search').classList.remove('visible');
+        document.getElementById('search-stats').innerHTML = '';
+        renderItems();
+    }
+
+    function setupSearch() {
+        const searchInput = document.getElementById('search-input');
+        const clearBtn = document.getElementById('clear-search');
+        searchInput.addEventListener('input', (e) => {
+            currentSearchTerm = e.target.value.trim();
+            if (currentSearchTerm) clearBtn.classList.add('visible');
+            else clearBtn.classList.remove('visible');
+            renderItems();
+        });
+    }
+
+    function renderSelector() {
+        const container = document.getElementById('list-chips');
+        container.innerHTML = "";
+        Object.keys(state.lists).forEach(name => {
+            const btn = document.createElement('button');
+            btn.className = 'chip' + (name === state.currentList ? ' active' : '');
+            btn.setAttribute('data-listname', name);
+            btn.innerHTML = `${name} <span class="chip-actions"><span class="chip-edit" onclick="event.stopPropagation(); startEditList('${name.replace(/'/g, "\\'")}')">✎</span><span class="chip-delete" onclick="event.stopPropagation(); deleteList('${name.replace(/'/g, "\\'")}')">🗑</span></span>`;
+            btn.onclick = (e) => {
+                if (e.target.classList.contains('chip-edit') || e.target.classList.contains('chip-delete')) return;
+                state.currentList = name;
+                save();
+                renderSelector();
+                renderItems();
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    function renderItems() {
+        const ul = document.getElementById('item-list');
+        ul.innerHTML = "";
+        let items = state.lists[state.currentList] || [];
+        
+        if (currentSearchTerm) {
+            const term = currentSearchTerm.toLowerCase();
+            items = items.filter(item => 
+                item.name.toLowerCase().includes(term) ||
+                (item.unit && item.unit.toLowerCase().includes(term))
+            );
+            document.getElementById('search-stats').innerHTML = `🔍 ${items.length} de ${state.lists[state.currentList].length} itens encontrados`;
+        } else {
+            document.getElementById('search-stats').innerHTML = '';
+        }
+        
+        if (items.length === 0 && currentSearchTerm) {
+            ul.innerHTML = `<p style='text-align:center; color:var(--text-muted);'>Nenhum item encontrado</p>`;
+            return;
+        }
+        
+        items.forEach((item, idx) => {
+            const originalIdx = state.lists[state.currentList].findIndex(i => i.id === item.id);
+            const li = document.createElement('li');
+            li.setAttribute('draggable', 'true');
+            li.setAttribute('data-index', originalIdx);
+            li.addEventListener('dragstart', (e) => handleDragStart(e, originalIdx));
+            li.addEventListener('dragend', handleDragEnd);
+            li.addEventListener('dragover', handleDragOver);
+            li.addEventListener('dragleave', handleDragLeave);
+            li.addEventListener('drop', (e) => handleDrop(e, originalIdx));
+            
+            const qtyStr = item.qty ? ' <small>(' + item.qty + (item.unit || '') + ')</small>' : '';
+            const highlightedName = highlightText(item.name, currentSearchTerm);
+            
+            li.innerHTML = '<span class="drag-handle">☰</span>' +
+                           '<input type="checkbox" ' + (item.done ? 'checked' : '') + ' onchange="toggleItem(' + item.id + ')">' +
+                           '<span class="item-text ' + (item.done ? 'done' : '') + '">' + highlightedName + qtyStr + '</span>' +
+                           '<button style="color:#64748b; background:none; border:none; cursor:pointer; font-size:12px;" onclick="editItem(' + item.id + ')">✎</button>' +
+                           '<button class="delete-btn" onclick="removeItem(' + item.id + ')">✕</button>';
+            ul.appendChild(li);
+        });
+        
+        if (items.length === 0 && !currentSearchTerm) {
+            ul.innerHTML = "<p style='text-align:center; color:var(--text-muted);'>Nenhum item adicionado. Clique em + Novo Item</p>";
+        }
+    }
+
+    function renderCombined() {
+        const ul = document.getElementById('combined-list');
+        ul.innerHTML = "";
+        const allItems = [];
+        Object.keys(state.lists).forEach(listName => state.lists[listName].forEach(item => allItems.push({ ...item, listName })));
+        if (allItems.length === 0) { 
+            ul.innerHTML = "<p style='text-align:center; color:var(--text-muted);'>Nenhum item adicionado.</p>"; 
+            return; 
+        }
+        allItems.sort((a, b) => a.name.localeCompare(b.name)).forEach(item => {
+            const li = document.createElement('li'); 
+            li.className = "combined-item";
+            const qtyStr = item.qty ? ' (' + item.qty + (item.unit || '') + ')' : '';
+            const color = getListColor(item.listName);
+            li.innerHTML = '<div style="display:flex; align-items:center; gap:10px; flex:1; flex-wrap:wrap;">' +
+                           '<input type="checkbox" ' + (item.done ? 'checked' : '') + ' onchange="toggleItem(' + item.id + ', \'' + item.listName + '\')">' +
+                           '<span class="item-text ' + (item.done ? 'done' : '') + '">' + item.name + qtyStr + ' <span class="source-tag" style="background:' + color + '">' + item.listName + '</span></span>' +
+                           '</div>' +
+                           '<div style="display:flex; align-items:center; gap:10px;">' +
+                           '<button style="color:#64748b; background:none; border:none; cursor:pointer; font-size:12px;" onclick="switchTab(\'individual\'); state.currentList=\'' + item.listName + '\'; renderSelector(); editItem(' + item.id + ')">✎</button>' +
+                           '<span style="color:' + (item.done ? '#10b981' : '#f59e0b') + '; font-size:12px;">' + (item.done ? '✓' : 'pendente') + '</span>' +
+                           '</div>';
+            ul.appendChild(li);
+        });
+    }
+
+    // GERANDO SERVICE WORKER DINAMICAMENTE
+    if ('serviceWorker' in navigator) {
+        const swCode = `const CACHE_NAME = 'lista-cris-v1';
+const urlsToCache = ['/', '/index.html'];
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(urlsToCache))));
+self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.map(k => k !== CACHE_NAME && caches.delete(k))))));`;
+        const swBlob = new Blob([swCode], {type: 'application/javascript'});
+        const swURL = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swURL).then(reg => console.log('✅ PWA registrado!')).catch(err => console.log('❌ Erro PWA:', err));
+    }
+
+    setupSearch();
+    renderSelector();
+    renderItems();
+</script>
+</body>
+</html>
